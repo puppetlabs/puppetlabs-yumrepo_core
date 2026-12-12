@@ -218,8 +218,8 @@ describe Puppet::Type.type(:yumrepo).provider(:inifile) do
         describe 'path is not in valid repodir' do
           let(:target) { '/nonexistent_dir/custom_file.repo' }
 
-          it 'creates a section in the preferred repodir' do
-            expect(collection).to receive(:add_section).with('updates', '/etc/alternate.repos.d/custom_file.repo')
+          it 'creates a section at the target path' do
+            expect(collection).to receive(:add_section).with('updates', '/nonexistent_dir/custom_file.repo')
 
             described_class.section('updates', target)
           end
@@ -276,21 +276,39 @@ describe Puppet::Type.type(:yumrepo).provider(:inifile) do
       end
     end
 
+    describe 'target path is absolute and outside the yum directories' do
+      describe 'with .repo suffix' do
+        let(:target) { '/opt/repos/custom_file.repo' }
+
+        it 'uses the target path as given' do
+          expect(repo_path).to eq('/opt/repos/custom_file.repo')
+        end
+      end
+
+      describe 'without .repo suffix' do
+        let(:target) { '/opt/repos/custom_file' }
+
+        it 'adds the .repo suffix and uses the target path as given' do
+          expect(repo_path).to eq('/opt/repos/custom_file.repo')
+        end
+      end
+    end
+
     describe 'target path is absolute' do
-      describe 'in an invalid repodir' do
+      describe 'in a directory outside the yum directories' do
         describe 'with .repo suffix' do
           let(:target) { '/nonexistent_dir/custom_file.repo' }
 
-          it 'uses target basename in default directory' do
-            expect(repo_path).to eq('/etc/yum.repos.d/custom_file.repo')
+          it 'uses the target path as given' do
+            expect(repo_path).to eq('/nonexistent_dir/custom_file.repo')
           end
         end
 
         describe 'without .repo suffix' do
           let(:target) { '/nonexistent_dir/custom_file' }
 
-          it 'uses target basename in default directory' do
-            expect(repo_path).to eq('/etc/yum.repos.d/custom_file.repo')
+          it 'uses the target path as given with the suffix' do
+            expect(repo_path).to eq('/nonexistent_dir/custom_file.repo')
           end
         end
       end
