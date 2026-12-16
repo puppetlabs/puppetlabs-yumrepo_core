@@ -273,7 +273,7 @@ Puppet::Type.type(:yumrepo).provide(:inifile) do
              suffix = target.end_with?('.repo') ? '' : '.repo'
              if parent == basename
                File.join(dirs.last, "#{target}#{suffix}")
-             elsif dirs.include?(parent)
+             elsif dirs.include?(parent) || target.start_with?('/')
                "#{target}#{suffix}"
              else
                Puppet.debug("Parent directory of #{target} not a valid yum directory.")
